@@ -55,10 +55,10 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<UserDto> register(@Valid @RequestBody RegisterRequest request) {
         if (usuarioRepository.existsByUsername(request.getUsername())) {
-            return ResponseEntity.badRequest().build();
+            throw new IllegalArgumentException("El username ya existe");
         }
         if (usuarioRepository.existsByEmail(request.getEmail())) {
-            return ResponseEntity.badRequest().build();
+            throw new IllegalArgumentException("El email ya existe");
         }
         Usuario usuario = new Usuario();
         usuario.setUsername(request.getUsername());

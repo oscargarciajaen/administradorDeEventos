@@ -9,7 +9,7 @@ import lombok.*;
 @Entity
 public class Usuario {
     @Id
-    @GeneratedValue(strategy = GenerationType.SEQUENCE)
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequence_usuario")
     @SequenceGenerator(name = "sequence_usuario", allocationSize = 1)
     private Long id;
 

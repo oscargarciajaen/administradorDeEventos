@@ -97,3 +97,20 @@ la de [producción](../../02-ejemplos/battleship/docs/04-operacion/08-produccion
 y la [trazabilidad SDD](../../02-ejemplos/battleship/docs/04-operacion/10-sdd-openapi.md).
 Battleship muestra la referencia completa; aquí se reproducen esos conceptos
 en la API de eventos, sin entregar Battleship.
+
+## Bloque 3 (persistencia y manejo de errores)
+
+### Perfiles y Flyway
+- Configuración común: `GestionEventos-Java25/GestionEventos/src/main/resources/application.properties` (perfil por defecto `${SPRING_PROFILES_ACTIVE:dev}`).
+- Desarrollo: `application-dev.properties` (H2 en memoria, Flyway habilitado, `spring.jpa.hibernate.ddl-auto=validate`).
+- Producción: `application-prod.properties` (PostgreSQL por variables de entorno `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, Flyway habilitado, `spring.jpa.hibernate.ddl-auto=validate`; Hibernate no crea ni altera el esquema).
+- Migraciones: `src/main/resources/db/migration/V1__esquema_inicial.sql` y `V2__slice_grupo.sql`.
+- Datos exclusivos de test: `src/test/resources/db/migration/V3__datos_prueba.sql`.
+
+### Formato de errores (JSON)
+Los errores de la API se devuelven con un cuerpo `ApiError` (`timestamp`, `status`, `error`, `message`, `path`, y `validationErrors` cuando aplica):
+- `400 Bad Request`: validación (`@Valid`) o petición inválida.
+- `401 Unauthorized`: credenciales inválidas / autenticación requerida.
+- `403 Forbidden`: usuario autenticado sin permisos.
+- `409 Conflict`: duplicados/conflictos de integridad (p. ej. username o email ya existente).
+- `500 Internal Server Error`: error no esperado (sin traza interna).
